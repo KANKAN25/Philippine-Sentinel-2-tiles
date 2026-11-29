@@ -1,0 +1,11 @@
+label,train,val,test,total
+Pasture,1397,398,205,2000
+Highway,1764,244,492,2500
+Industrial,1844,213,443,2500
+PermanentCrop,1973,179,348,2500
+River,1811,255,434,2500
+AnnualCrop,1805,658,537,3000
+Forest,2226,246,528,3000
+HerbaceousVegetation,2074,280,646,3000
+Residential,2330,233,437,3000
+SeaLake,1832,354,814,3000

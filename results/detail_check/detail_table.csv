@@ -1,0 +1,11 @@
+class,smallest distinguishing detail,tile(s) measured,width px (native 64),width m (x10),width px at input 64 (x1.00),several px? (>=3),RF 3 blocks (last conv),RF 4 blocks,fits in RF 3?,fits in RF 4?,notes
+AnnualCrop,,,,,,,18,38,,,
+Forest,,,,,,,18,38,,,
+HerbaceousVegetation,,,,,,,18,38,,,
+Highway,,,,,,,18,38,,,
+Industrial,,,,,,,18,38,,,
+Pasture,,,,,,,18,38,,,
+PermanentCrop,,,,,,,18,38,,,
+Residential,,,,,,,18,38,,,
+River,,,,,,,18,38,,,
+SeaLake,,,,,,,18,38,,,
