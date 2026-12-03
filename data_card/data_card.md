@@ -13,7 +13,7 @@
 - **Origin:** Sentinel-2A scenes of European Urban Atlas cities in 34 countries, low cloud cover, acquired across the year; tiles manually checked by the authors. No exact acquisition dates documented.
 - **Processing level:** no atmospheric correction, so not surface reflectance. Level-1C is implied but not named by the authors.
 - **+1000 offset:** not documented; unlikely for 2015-2017 imagery.
-- **Band order:** confirmed with the paper: B01, B02, B03, B04, B05, B06, B07, B08, B08A, B09, B10, B11, B12. RGB = B04, B03, B02 = indices 3, 2, 1.
+- **Band order (file order, 0-based, as in `src/bands.py`):** B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11, B12, B8A. B8A is stored last (index 12). RGB = B04, B03, B02 = indices 3, 2, 1.
 - **RGB conversion:** fixed stretch, clip(value, 0, 3000) / 3000 \* 255, same for all tiles
 
 ## Split rule
