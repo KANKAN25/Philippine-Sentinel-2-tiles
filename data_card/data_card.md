@@ -41,6 +41,8 @@ scores here are not directly comparable to its reported accuracy.
 
 Assertion passed: no block appears in more than one split.
 
+Highway_2319 (test) was removed from splits.csv because it overlaps Highway_480 (train) by 84%, so the test set is now 4,883 tiles.
+
 ## Problems found
 
 - Mild class imbalance (2,000 to 3,000 per class); class mix differs across splits

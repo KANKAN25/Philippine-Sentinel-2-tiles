@@ -1,5 +1,7 @@
 {
-  "seeds": [
+  "seeds_in_summary": [
+    1,
+    2,
     3
   ],
   "epochs": 30,
@@ -24,8 +26,8 @@
   "split_csv": "data_card/splits.csv",
   "data": "data",
   "eval_split": "val",
-  "git_commit": "71c171793ed68efe6a06d8417df9b4d2e103e8e5",
-  "python": "3.13.16",
+  "git_commit": "7d8a187c8b8b8234faf7d6074e105e02f994a8c6",
+  "python": "3.12.9",
   "tensorflow": "2.21.0",
-  "keras": "3.13.2"
+  "keras": "3.15.1"
 }
