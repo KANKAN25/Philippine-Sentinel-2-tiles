@@ -2,7 +2,9 @@
   "seeds_in_summary": [
     1,
     2,
-    3
+    3,
+    4,
+    5
   ],
   "epochs": 30,
   "lr": 0.001,
@@ -26,8 +28,9 @@
   "split_csv": "data_card/splits.csv",
   "data": "data",
   "eval_split": "val",
-  "git_commit": "7d8a187c8b8b8234faf7d6074e105e02f994a8c6",
+  "git_commit": "814bad6698c9254897db271e04b9a2811d54f1b4",
   "python": "3.12.9",
   "tensorflow": "2.21.0",
-  "keras": "3.15.1"
+  "keras": "3.15.1",
+  "git_commit_note": "git_commit is the parent commit; this run used uncommitted changes to src/evaluate.py and src/train_baseline.py (block bootstrap, path/block in preds), which are committed in the commit that adds this note."
 }
