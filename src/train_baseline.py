@@ -12,9 +12,14 @@ is taken from it; the PNG is looked up under --data.
 Images are decoded once and cached as uint8 arrays in <data>/_cache/<split>.npz. The
 cache stores a hash of the split's ordered file list and is rebuilt if the split changes.
 
-Each seed writes its own row to results/tables/e1_<split>_seed<N>.csv, and the summary
-(mean +/- sd) is rebuilt from all seed files present. So seeds can be run in separate
-calls (useful on Colab) and still end up in one summary table.
+Each seed saves models/e1_smallcnn_rgb_seed<N>.keras and
+results/preds/e1_smallcnn_rgb_seed<N>_<split>.npz (y_true, y_pred, probs, classes, and
+per tile its `path` from splits.csv and spatial `block`). After training, the tables are
+rebuilt from every prediction file present (see evaluate.summarize_runs), so seeds can be
+run in separate calls (useful on Colab) and still end up in one summary table:
+  results/tables/e1_<split>_seed<N>.csv, e1_<split>_per_seed.csv, e1_<split>_summary.csv
+CIs are block-bootstrap (whole spatial blocks resampled); tile-level CIs are kept
+alongside for comparison.
 """
 import argparse, hashlib, json, platform, subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -25,10 +30,9 @@ import pandas as pd
 import tensorflow as tf
 import keras
 from PIL import Image
-from sklearn.metrics import f1_score
 
 from common import small_cnn
-from evaluate import bootstrap_ci, macro_f1
+from evaluate import summarize_runs
 
 IMG = (64, 64)
 
@@ -103,6 +107,20 @@ def git_commit():
         return None
 
 
+def write_tables(split):
+    """Rebuild e1_<split> tables from every prediction file present, so separate calls combine."""
+    files = sorted(Path("results/preds").glob(f"e1_smallcnn_rgb_seed*_{split}.npz"))
+    if not files:
+        raise SystemExit("No prediction files found in results/preds/")
+    per_seed, summary = summarize_runs(files)
+    tag = f"e1_{split}"
+    for _, row in per_seed.iterrows():
+        row.to_frame().T.to_csv(f"results/tables/{tag}_seed{int(row['seed'])}.csv", index=False)
+    per_seed.to_csv(f"results/tables/{tag}_per_seed.csv", index=False)
+    summary.to_csv(f"results/tables/{tag}_summary.csv", index=False)
+    return per_seed, summary
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
@@ -123,6 +141,9 @@ def main():
     x_tr, y_tr = load_arrays(df, "train", classes, args.data)
     x_va, y_va = load_arrays(df, "val", classes, args.data)
     x_ev, y_ev = (x_va, y_va) if args.eval_split == "val" else load_arrays(df, "test", classes, args.data)
+    ev_rows = df[df["split"] == args.eval_split]  # same order as load_arrays
+    ev_path = ev_rows["path"].to_numpy().astype(str)
+    ev_block = ev_rows["block"].to_numpy().astype(str)
     print(f"{len(classes)} classes | train {len(x_tr)} | val {len(x_va)} | "
           f"eval ({args.eval_split}) {len(x_ev)}")
 
@@ -147,25 +168,12 @@ def main():
         probs = model.predict(eval_ds, verbose=0)
         y_pred = probs.argmax(1)
         np.savez(f"results/preds/{name}_{args.eval_split}.npz",
-                 y_true=y_ev, y_pred=y_pred, probs=probs, classes=np.array(classes))
+                 y_true=y_ev, y_pred=y_pred, probs=probs, classes=np.array(classes),
+                 path=ev_path, block=ev_block)
+        print(f"seed {seed}: saved models/{name}.keras and results/preds/{name}_{args.eval_split}.npz")
 
-        mf1, lo, hi = bootstrap_ci(y_ev, y_pred, macro_f1, seed=seed)
-        per_cls = f1_score(y_ev, y_pred, labels=range(len(classes)), average=None, zero_division=0)
-        row = {"seed": seed, "macro_f1": mf1, "ci_low": lo, "ci_high": hi}
-        row.update({f"f1_{c}": v for c, v in zip(classes, per_cls)})
-        pd.DataFrame([row]).to_csv(f"results/tables/{tag}_seed{seed}.csv", index=False)
-        print(f"seed {seed}: macro-F1 {mf1:.3f} [95% CI {lo:.3f}, {hi:.3f}]")
-
-    # Rebuild the summary from every seed file present, so separate calls combine.
-    seed_files = sorted(Path("results/tables").glob(f"{tag}_seed*.csv"))
-    per_seed = pd.concat([pd.read_csv(f) for f in seed_files]).sort_values("seed")
-    per_seed.to_csv(f"results/tables/{tag}_per_seed.csv", index=False)
-    metric_cols = ["macro_f1"] + [f"f1_{c}" for c in classes]
-    summary = pd.DataFrame({"metric": metric_cols,
-                            "mean": per_seed[metric_cols].mean().values,
-                            "sd": per_seed[metric_cols].std(ddof=1).values,
-                            "n_seeds": len(per_seed)})
-    summary.to_csv(f"results/tables/{tag}_summary.csv", index=False)
+    per_seed, summary = write_tables(args.eval_split)
+    print(per_seed.round(3).to_string(index=False))
     print(summary.round(3).to_string(index=False))
 
     Path(f"runs/{tag}_meta.json").write_text(json.dumps({
