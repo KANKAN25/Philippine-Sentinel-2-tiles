@@ -1,7 +1,6 @@
 data/
 *.zip
 models/
-results/preds/
 .venv/
 __pycache__/
 .ipynb_checkpoints/
