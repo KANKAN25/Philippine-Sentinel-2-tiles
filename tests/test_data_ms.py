@@ -64,3 +64,24 @@ def test_load_raw_order_and_cache(tmp_path):
     x = load_raw(df, "train", "RGB", tmp_path / "ms", tmp_path / "cache")
     assert x.shape == (3, 64, 64, 3) and [int(v[0, 0, 0]) for v in x] == [3000, 3001, 3002]
     assert np.array_equal(x, load_raw(df, "train", "RGB", tmp_path / "ms", tmp_path / "cache"))
+
+
+def test_hist_matching_makes_histograms_agree():
+    from data_ms import apply_hist_lut, fit_hist_lut
+    rng = np.random.default_rng(3)
+    src = np.clip(rng.normal(150, 20, (30, 16, 16, 3)), 0, 255).astype("uint8")   # bright, narrow
+    ref = np.clip(rng.normal(60, 35, (30, 16, 16, 3)), 0, 255).astype("uint8")    # dark, wide
+    out = apply_hist_lut(src, fit_hist_lut(src, ref))
+    assert abs(out.mean() - ref.mean()) < 2 and abs(out.std() - ref.std()) < 3
+    lut_same = fit_hist_lut(ref, ref)[0]                       # same data -> identity on values that occur
+    present = np.unique(ref[..., 0])
+    assert np.array_equal(lut_same[present], present)
+
+
+def test_meanstd_matches_reference_statistics():
+    from data_ms import apply_meanstd, fit_meanstd
+    rng = np.random.default_rng(4)
+    src = np.clip(rng.normal(150, 20, (30, 16, 16, 3)), 0, 255).astype("uint8")
+    ref = np.clip(rng.normal(80, 30, (30, 16, 16, 3)), 0, 255).astype("uint8")
+    out = apply_meanstd(src, fit_meanstd(src, ref))
+    assert abs(out.mean() - ref.mean()) < 1.5 and abs(out.std() - ref.std()) < 2

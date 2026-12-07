@@ -106,3 +106,32 @@ def normalise(x, norm, stats=None):
 
 def save_stats(stats, path):
     Path(path).write_text(json.dumps(stats, indent=2))
+
+
+# ---- E5 on target RGB PNGs (0-255): match the target's pixel statistics to the source's ----
+def fit_hist_lut(src, ref):
+    """Per-channel histogram matching table (3, 256) uint8 that maps `src` pixel values (uint8,
+    (N, H, W, 3)) so their histogram matches that of `ref`."""
+    lut = np.zeros((3, 256), dtype=np.uint8)
+    for c in range(3):
+        cs = np.cumsum(np.bincount(src[..., c].ravel(), minlength=256)).astype(float)
+        cr = np.cumsum(np.bincount(ref[..., c].ravel(), minlength=256)).astype(float)
+        lut[c] = np.clip(np.searchsorted(cr / cr[-1], cs / cs[-1], side="left"), 0, 255)
+    return lut
+
+
+def apply_hist_lut(x, lut):
+    return np.stack([lut[c][x[..., c]] for c in range(3)], axis=-1).astype("float32")
+
+
+def fit_meanstd(src, ref):
+    """Per-channel (mean, sd) of src and of ref, for apply_meanstd."""
+    s, r = src.reshape(-1, 3).astype("float64"), ref.reshape(-1, 3).astype("float64")
+    return s.mean(0), s.std(0), r.mean(0), r.std(0)
+
+
+def apply_meanstd(x, stats):
+    """Standardise with the src statistics, then rescale to the ref mean and sd (0-255, clipped)."""
+    mu_s, sd_s, mu_r, sd_r = stats
+    out = (x.astype("float64") - mu_s) / sd_s * sd_r + mu_r
+    return np.clip(np.rint(out), 0, 255).astype("float32")
