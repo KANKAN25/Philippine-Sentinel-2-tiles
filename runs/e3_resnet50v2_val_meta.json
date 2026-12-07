@@ -1,0 +1,44 @@
+{
+  "backbone": "resnet50v2",
+  "weights": "imagenet",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "epochs_frozen_cap": 10,
+  "epochs_finetune_cap": 20,
+  "patience": 5,
+  "lr_frozen": 0.001,
+  "lr_finetune": 0.0001,
+  "unfrozen_layers": 30,
+  "batch": 64,
+  "input_size": 64,
+  "classes": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "split_csv": "data_card/splits.csv",
+  "data": "data",
+  "eval_split": "val",
+  "philippine_tiles": "ph_tiles",
+  "ph_split": [
+    "ph_tiles/ph_split.csv",
+    "split_r1",
+    "test"
+  ],
+  "git_commit": null,
+  "python": "3.13.16",
+  "tensorflow": "2.21.0",
+  "keras": "3.13.2"
+}
