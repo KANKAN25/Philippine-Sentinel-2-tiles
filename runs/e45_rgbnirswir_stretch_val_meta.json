@@ -1,0 +1,40 @@
+{
+  "bands": [
+    "B04",
+    "B03",
+    "B02",
+    "B08",
+    "B11",
+    "B12"
+  ],
+  "norm": "stretch",
+  "norm_stats": null,
+  "seeds_in_summary": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "epochs": 30,
+  "lr": 0.001,
+  "batch": 64,
+  "classes": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "split_csv": "data_card/splits.csv",
+  "ms_root": "C:\\Users\\User\\Downloads\\EuroSAT_MS",
+  "eval_split": "val",
+  "python": "3.12.6",
+  "tensorflow": "2.21.0",
+  "keras": "3.13.2"
+}
