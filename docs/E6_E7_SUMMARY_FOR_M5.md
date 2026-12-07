@@ -53,3 +53,6 @@ Do not say:
 ## 5. How to rerun
 From the repo root, with `models/e1_smallcnn_rgb_seed{1..5}.keras` in place (from Illyria's Drive, `models` subfolder):
 `python src/e6_fewshot.py` then `python src/e7_region.py`. Each fine-tune takes about 10 s on CPU; saved predictions in `results/preds/e6_*` and `e7_*` are reused if present.
+
+## 6. AI-use note (for `AI_USE.md`)
+An AI assistant (Claude, by Anthropic) was used to help write and run the E6/E7 scripts (`src/fewshot.py`, `src/e6_fewshot.py`, `src/e7_region.py`), make the figures and tables, and draft `docs/E6_E7_methods_results_draft.md` and this summary. All reported numbers come directly from the script outputs and were checked against the data by M4.
