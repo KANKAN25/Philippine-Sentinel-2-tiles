@@ -67,24 +67,35 @@ def macro_f1(y_true, y_pred):
     return f1_score(y_true, y_pred, average="macro", zero_division=0)
 
 
-def f1_vector(y_true, y_pred, n_classes):
+def f1_vector(y_true, y_pred, n_classes, labels=None):
     """[macro-F1, F1 of class 0, ..., F1 of class K-1], fast (via bincount).
 
     Macro-F1 matches sklearn's f1_score(average="macro", zero_division=0): it averages
     over classes present in y_true or y_pred. Per-class F1 is NaN for a class with no
     true tiles (undefined, rather than a misleading 0); this only happens in resamples.
     If y_pred is 2-D (tiles x seeds), the vectors are averaged over seeds.
+
+    labels: optional explicit class list (indices into 0..n_classes-1). Then the result is
+    [macro-F1, F1 of labels[0], ..., F1 of labels[-1]], and macro-F1 is the mean over
+    the listed classes that have true tiles (NaN-skip, as above). A prediction of a class
+    outside the list is simply wrong: it lowers recall of the true class and adds no
+    class to the average. Used for E2/E3 (7 PH classes scored from a 10-way model).
     """
     if y_pred.ndim == 2:
-        return np.nanmean([f1_vector(y_true, y_pred[:, s], n_classes)
+        return np.nanmean([f1_vector(y_true, y_pred[:, s], n_classes, labels)
                            for s in range(y_pred.shape[1])], axis=0)
     cm = np.bincount(y_true * n_classes + y_pred, minlength=n_classes ** 2).reshape(n_classes, n_classes)
     tp = np.diag(cm).astype(float)
     n_true, n_pred = cm.sum(1), cm.sum(0)
     denom = n_true + n_pred
     f1 = np.divide(2 * tp, denom, out=np.zeros(n_classes), where=denom > 0)
-    macro = f1[denom > 0].mean()
     per_class = np.where(n_true > 0, f1, np.nan)
+    if labels is not None:
+        labels = np.asarray(labels)
+        per_class = per_class[labels]
+        macro = np.nanmean(per_class) if np.any(~np.isnan(per_class)) else np.nan
+        return np.concatenate([[macro], per_class])
+    macro = f1[denom > 0].mean()
     return np.concatenate([[macro], per_class])
 
 
