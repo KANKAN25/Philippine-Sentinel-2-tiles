@@ -1,0 +1,27 @@
+{
+  "bands": [
+    "B04",
+    "B03",
+    "B02",
+    "B08",
+    "B11",
+    "B12"
+  ],
+  "shape": [
+    717,
+    64,
+    64,
+    6
+  ],
+  "dtype": "uint16",
+  "values": "L2A digital numbers after adding BOA_ADD_OFFSET, clipped at 0; no stretch",
+  "offsets": {
+    "CEB": -1000,
+    "CLZ": -1000
+  },
+  "resampling_20m_to_10m": "bilinear",
+  "png_check_identical": 717,
+  "png_check_total": 717,
+  "png_check_ok": true,
+  "source_split_csv": "..\\group-repo\\ph_tiles\\ph_split.csv"
+}
