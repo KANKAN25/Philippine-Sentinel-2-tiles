@@ -1,0 +1,49 @@
+{
+  "bands": [
+    "B04",
+    "B03",
+    "B02"
+  ],
+  "norm": "standardise",
+  "norm_stats": {
+    "mean": [
+      950.8280748676393,
+      1044.0091409370941,
+      1116.4330821129377
+    ],
+    "std": [
+      594.365484535477,
+      396.9632485633776,
+      337.1265605809012
+    ]
+  },
+  "seeds_in_summary": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "epochs": 30,
+  "lr": 0.001,
+  "batch": 64,
+  "classes": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "split_csv": "data_card/splits.csv",
+  "ms_root": "C:\\Users\\User\\Downloads\\EuroSAT_MS",
+  "eval_split": "val",
+  "python": "3.12.6",
+  "tensorflow": "2.21.0",
+  "keras": "3.13.2",
+  "note": "Reconstructed from results/tables/e45_rgb_standardise_norm_stats.json and runs/e45_rgb_standardise_seed*.csv after rebuild_e45_tables.py."
+}

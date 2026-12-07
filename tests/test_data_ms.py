@@ -85,3 +85,24 @@ def test_meanstd_matches_reference_statistics():
     ref = np.clip(rng.normal(80, 30, (30, 16, 16, 3)), 0, 255).astype("uint8")
     out = apply_meanstd(src, fit_meanstd(src, ref))
     assert abs(out.mean() - ref.mean()) < 1.5 and abs(out.std() - ref.std()) < 2
+
+
+def test_ph_ms_npz_alignment_and_bands():
+    root = Path(__file__).resolve().parents[1]
+    npz_path = root / "ph_tiles_ms" / "ph_ms_tiles.npz"
+    csv_path = root / "ph_tiles_ms" / "ph_ms_tiles.csv"
+    split_path = root / "ph_tiles" / "ph_split.csv"
+    if not npz_path.exists():
+        pytest.skip("ph_ms_tiles.npz not present")
+    with np.load(npz_path) as z:
+        assert list(z["bands"]) == BAND_SETS["RGB+NIR+SWIR"]
+        assert z["x"].dtype == np.uint16 and z["x"].shape[1:] == (64, 64, 6)
+        npz_files = [str(f) for f in z["tile_file"]]
+    ms_df = pd.read_csv(csv_path)
+    assert list(ms_df["tile_file"]) == npz_files
+    ref = pd.read_csv(split_path)
+    t_ms = ms_df[ms_df["split_r1"] == "test"].sort_values("tile_file")
+    t_ref = ref[ref["split_r1"] == "test"].sort_values("tile_file")
+    assert list(t_ms["tile_file"]) == list(t_ref["tile_file"])
+    assert list(t_ms["label"]) == list(t_ref["label"])
+    assert list(t_ms["block"]) == list(t_ref["block"])
