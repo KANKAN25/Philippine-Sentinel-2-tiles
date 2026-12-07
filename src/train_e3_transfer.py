@@ -19,7 +19,7 @@ Outputs (names follow E1):
   runs/e3_<backbone>_<split>_meta.json                           settings and versions
 
 Philippine target tiles (run this ONCE, after every decision is final):
-  python src/train_e3_transfer.py --data data --backbone mobilenetv2 --seeds 1 2 3 --ph-dir ph_tiles
+  python src/train_e3_transfer.py --data data --backbone mobilenetv2 --seeds 1 2 3 4 5 --ph-dir ph_tiles
 The model predicts the 10 EuroSAT classes. For scoring on the Philippine tiles
 Pasture is counted as HerbaceousVegetation and PermanentCrop as AnnualCrop; a Highway
 prediction is a wrong answer (the target has no Highway class). Macro-F1 is the mean
@@ -84,13 +84,24 @@ def unfreeze_top(base, n_layers):
 
 
 # ---------------------------------------------------------------- Philippine tiles
-def load_ph(ph_dir):
-    """Read ph_tiles/labels.csv -> uint8 images, 7-class labels, paths and spatial blocks."""
+def load_ph(ph_dir, split_csv=None, split_col="split_r1", part="test"):
+    """Read ph_tiles/labels.csv -> uint8 images, 7-class labels, paths and spatial blocks.
+
+    If split_csv exists, only the rows whose `split_col` equals `part` are kept
+    (agreed rule: split_r1 == "test", the test side of the block split).
+    """
     ph_dir = Path(ph_dir)
     df = pd.read_csv(ph_dir / "labels.csv")
     bad = sorted(set(df["label"]) - set(TARGET))
     if bad:
         raise SystemExit(f"unexpected labels in {ph_dir / 'labels.csv'}: {bad}")
+    if split_csv:
+        sp = pd.read_csv(split_csv)
+        df = df.merge(sp[["tile_file", split_col]], on="tile_file", how="left")
+        if df[split_col].isna().any():
+            raise SystemExit(f"{df[split_col].isna().sum()} tiles in labels.csv are not in {split_csv}")
+        df = df[df[split_col] == part].reset_index(drop=True)
+        print(f"Philippine split: {split_csv} [{split_col} == {part}] -> {len(df)} tiles")
     x = np.empty((len(df), *IMG, 3), dtype=np.uint8)
     for i, rel in enumerate(df["path"]):
         with Image.open(ph_dir / rel) as im:
@@ -156,9 +167,10 @@ def main():
     ap.add_argument("--split-csv", default="data_card/splits.csv")
     ap.add_argument("--backbone", default="mobilenetv2",
                     choices=["mobilenetv2", "resnet50v2", "convnexttiny"])
-    ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
+    ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     ap.add_argument("--epochs-frozen", type=int, default=10)
-    ap.add_argument("--epochs-ft", type=int, default=10)
+    ap.add_argument("--epochs-ft", type=int, default=20)
+    ap.add_argument("--patience", type=int, default=5, help="early stopping on val loss (E1 uses 5)")
     ap.add_argument("--lr-frozen", type=float, default=1e-3)
     ap.add_argument("--lr-ft", type=float, default=1e-4)
     ap.add_argument("--unfreeze", type=int, default=30, help="backbone layers to unfreeze in stage 2")
@@ -168,6 +180,9 @@ def main():
     ap.add_argument("--eval-split", default="val", choices=["val", "test"],
                     help="Keep 'val' until all decisions are made; 'test' is used once.")
     ap.add_argument("--ph-dir", default=None, help="ph_tiles folder; score the Philippine tiles (once)")
+    ap.add_argument("--ph-split", default="ph_tiles/ph_split.csv", help="block split file; use '' to score all tiles")
+    ap.add_argument("--ph-col", default="split_r1")
+    ap.add_argument("--ph-part", default="test", help="which side of the split to score")
     ap.add_argument("--n-boot", type=int, default=2000)
     args = ap.parse_args()
 
@@ -190,14 +205,14 @@ def main():
 
     ph = None
     if args.ph_dir:
-        x_ph, y_ph, ph_path, ph_block = load_ph(args.ph_dir)
+        x_ph, y_ph, ph_path, ph_block = load_ph(args.ph_dir, args.ph_split or None, args.ph_col, args.ph_part)
         ph = (make_ds(x_ph, y_ph, args.batch), y_ph, ph_path, ph_block)
         cmap = class_map(classes)
         print(f"Philippine tiles: {len(x_ph)} | classes map: "
               f"{dict(zip(classes, [CLASSES8[i] for i in cmap]))}")
 
     bb = args.backbone
-    cbs = lambda: [keras.callbacks.EarlyStopping(monitor="val_loss", patience=3, restore_best_weights=True)]
+    cbs = lambda: [keras.callbacks.EarlyStopping(monitor="val_loss", patience=args.patience, restore_best_weights=True)]
 
     def save_stage(model, stage, seed):
         name = f"e3_{bb}_{stage}_seed{seed}"
@@ -258,7 +273,8 @@ def main():
         "lr_frozen": args.lr_frozen, "lr_finetune": args.lr_ft, "unfrozen_layers": args.unfreeze,
         "batch": args.batch, "input_size": args.img, "classes": classes,
         "split_csv": str(args.split_csv), "data": str(args.data), "eval_split": args.eval_split,
-        "philippine_tiles": args.ph_dir, "git_commit": git_commit(),
+        "patience": args.patience, "philippine_tiles": args.ph_dir,
+        "ph_split": [args.ph_split, args.ph_col, args.ph_part] if args.ph_dir else None, "git_commit": git_commit(),
         "python": platform.python_version(), "tensorflow": tf.__version__,
         "keras": keras.__version__}, indent=2))
 
