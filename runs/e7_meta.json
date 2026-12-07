@@ -1,0 +1,16 @@
+{
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "split": "split_r1",
+  "n_boot": 2000,
+  "adapt_tiles": {
+    "CEB": 103,
+    "CLZ": 106
+  },
+  "training": "same as E6 'full' (see runs/e6_meta.json)"
+}

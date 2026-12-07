@@ -1,0 +1,40 @@
+{
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "ks": [
+    "5",
+    "10",
+    "25",
+    "all"
+  ],
+  "n_train": {
+    "5": 35,
+    "10": 70,
+    "25": 155,
+    "all": 209
+  },
+  "modes": [
+    "full",
+    "head"
+  ],
+  "steps": 150,
+  "batch": 16,
+  "lr": {
+    "full": 0.0001,
+    "head": 0.001
+  },
+  "bn": "frozen (inference mode)",
+  "augment": "random horizontal flip + random 90-degree rotation",
+  "sampling": "class-balanced, with replacement",
+  "split": "split_r1",
+  "n_test": 508,
+  "n_boot": 2000,
+  "python": "3.13.18",
+  "tensorflow": "2.22.0",
+  "keras": "3.16.0"
+}
