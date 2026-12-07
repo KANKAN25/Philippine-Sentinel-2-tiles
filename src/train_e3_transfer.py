@@ -1,7 +1,7 @@
 """E3: pretrained backbones (MobileNetV2, ResNet50V2, ConvNeXt-Tiny) on EuroSAT RGB 64x64.
 
-Same data, split, batch size, seeds, cache and evaluation code as the E1 baseline
-(src/train_baseline.py), so E3 and E1 can be compared directly.
+Same data, split, batch size, seeds, cache and early stopping as the E1 baseline
+(src/train_baseline.py), so E3 and E1 can be compared seed by seed.
 
 Each seed trains in two stages and saves predictions after each stage:
   frozen    backbone frozen, only the new classification head is trained
@@ -9,25 +9,25 @@ Each seed trains in two stages and saves predictions after each stage:
             frozen) and trained with a lower learning rate (default 1e-4)
 
 Usage (from the repo root):
-  python src/train_e3_transfer.py --data data --backbone mobilenetv2 --seeds 1 2 3
-  python src/train_e3_transfer.py --data data --backbone resnet50v2 --seeds 1 2 3
+  python src/train_e3_transfer.py --data data --backbone mobilenetv2 --ph-dir ph_tiles
+  python src/train_e3_transfer.py --data data --backbone resnet50v2  --ph-dir ph_tiles
+then
+  python src/e3_eval.py            # tables with the agreed scoring, paired against E2/E1
 
-Outputs (names follow E1):
-  runs/e3_<backbone>_seed<N>_frozen.csv, ..._finetune.csv       training logs
-  results/preds/e3_<backbone>_<stage>_seed<N>_<split>.npz       EuroSAT predictions
-  results/tables/e3_<backbone>_<stage>_<split>_{per_seed,summary}.csv
-  runs/e3_<backbone>_<split>_meta.json                           settings and versions
+Outputs:
+  runs/e3_<bb>_seed<N>_<stage>.csv                         training logs (epochs actually used)
+  results/preds/e3_<bb>_<stage>_seed<N>_val.npz            EuroSAT val predictions (E1 format)
+  results/preds/e3_<bb>_<stage>_ph_seed<N>.npz             Philippine test predictions (E2 format:
+        y_true, y_pred, y_pred_mapped, probs, classes, ph_classes, tile_file, path, region, block)
+  results/tables/e3_<bb>_<stage>_val_{per_seed,summary}.csv  10-class EuroSAT val tables (as E1)
+  runs/e3_<bb>_<split>_meta.json                           settings and versions
 
-Philippine target tiles (run this ONCE, after every decision is final):
-  python src/train_e3_transfer.py --data data --backbone mobilenetv2 --seeds 1 2 3 4 5 --ph-dir ph_tiles
-The model predicts the 10 EuroSAT classes. For scoring on the Philippine tiles
-Pasture is counted as HerbaceousVegetation and PermanentCrop as AnnualCrop; a Highway
-prediction is a wrong answer (the target has no Highway class). Macro-F1 is the mean
-over the 7 target classes. Outputs:
-  results/preds/e3_<backbone>_<stage>_seed<N>_ph.npz
-  results/tables/e3_<backbone>_<stage>_ph_{per_seed,summary}.csv
+Philippine test set (agreed): ph_tiles/ph_split.csv rows with split_r1 == "test", sorted by
+tile_file (508 tiles); adapt tiles are never read. Scoring (agreed, in e3_eval.py): 10-way
+argmax, Pasture -> HerbaceousVegetation, PermanentCrop -> AnnualCrop, a Highway prediction
+is wrong, macro-F1 over the 7 PH classes.
 """
-import argparse, json, platform, re
+import argparse, json, platform
 from pathlib import Path
 
 import numpy as np
@@ -38,19 +38,15 @@ from keras import layers
 from PIL import Image
 
 from train_baseline import IMG, load_split_csv, load_arrays, make_ds, git_commit
-from evaluate import summarize_runs, bootstrap_ci_blocks, bootstrap_ci, f1_vector
+from evaluate import summarize_runs
 
-TARGET = ["AnnualCrop", "Forest", "HerbaceousVegetation", "Industrial",
-          "Residential", "River", "SeaLake"]
-MERGE = {"PermanentCrop": "AnnualCrop", "Pasture": "HerbaceousVegetation"}
-OTHER = "Highway"                      # predicted by the model, absent from the target
-CLASSES8 = TARGET + [OTHER]
-K7, K8 = len(TARGET), len(CLASSES8)
+PH_CLASSES = ["AnnualCrop", "Forest", "HerbaceousVegetation", "Industrial",
+              "Residential", "River", "SeaLake"]
 
 
 # ---------------------------------------------------------------- model
 def build_transfer(backbone, n_classes, img=64, weights="imagenet", dropout=0.2):
-    """Functional model: uint8-range float input (0-255) -> backbone -> GAP -> Dense."""
+    """Functional model: 0-255 float input -> backbone -> GAP -> Dropout -> Dense softmax."""
     w = None if weights == "none" else weights
     inp = keras.Input(shape=(*IMG, 3))
     x = layers.Resizing(img, img)(inp) if img != IMG[0] else inp
@@ -83,25 +79,15 @@ def unfreeze_top(base, n_layers):
             layer.trainable = False
 
 
-# ---------------------------------------------------------------- Philippine tiles
-def load_ph(ph_dir, split_csv=None, split_col="split_r1", part="test"):
-    """Read ph_tiles/labels.csv -> uint8 images, 7-class labels, paths and spatial blocks.
-
-    If split_csv exists, only the rows whose `split_col` equals `part` are kept
-    (agreed rule: split_r1 == "test", the test side of the block split).
-    """
+# ---------------------------------------------------------------- Philippine test tiles
+def load_ph(ph_dir, split_csv, split_col, part, classes):
+    """Test tiles from ph_split.csv (split_col == part), sorted by tile_file as in E2."""
     ph_dir = Path(ph_dir)
-    df = pd.read_csv(ph_dir / "labels.csv")
-    bad = sorted(set(df["label"]) - set(TARGET))
+    sp = pd.read_csv(split_csv)
+    df = sp[sp[split_col] == part].sort_values("tile_file").reset_index(drop=True)
+    bad = sorted(set(df["label"]) - set(PH_CLASSES))
     if bad:
-        raise SystemExit(f"unexpected labels in {ph_dir / 'labels.csv'}: {bad}")
-    if split_csv:
-        sp = pd.read_csv(split_csv)
-        df = df.merge(sp[["tile_file", split_col]], on="tile_file", how="left")
-        if df[split_col].isna().any():
-            raise SystemExit(f"{df[split_col].isna().sum()} tiles in labels.csv are not in {split_csv}")
-        df = df[df[split_col] == part].reset_index(drop=True)
-        print(f"Philippine split: {split_csv} [{split_col} == {part}] -> {len(df)} tiles")
+        raise SystemExit(f"unexpected labels in {split_csv}: {bad}")
     x = np.empty((len(df), *IMG, 3), dtype=np.uint8)
     for i, rel in enumerate(df["path"]):
         with Image.open(ph_dir / rel) as im:
@@ -109,55 +95,18 @@ def load_ph(ph_dir, split_csv=None, split_col="split_r1", part="test"):
         if arr.shape[:2] != IMG:
             raise SystemExit(f"{rel} has shape {arr.shape}, expected {IMG}")
         x[i] = arr
-    y = np.array([TARGET.index(c) for c in df["label"]], dtype="int32")
-    # spatial block = 8x8 tiles (512 px) of the same scene, from r<row>_c<col> in the file name
-    blocks = []
-    for name, region in zip(df["tile_file"], df["region"]):
-        m = re.search(r"_r(\d+)_c(\d+)", name)
-        blocks.append(f"{region}_{int(m.group(1)) // 512}_{int(m.group(2)) // 512}")
-    return x, y, df["path"].to_numpy().astype(str), np.array(blocks)
+    y = np.array([classes.index(c) for c in df["label"]], dtype=np.int64)   # 10-class index
+    print(f"Philippine split: {split_csv} [{split_col} == {part}] -> {len(df)} tiles "
+          f"in {df['block'].nunique()} blocks")
+    return x, y, df
 
 
-def class_map(model_classes):
-    """Index of each EuroSAT class in CLASSES8 (Pasture, PermanentCrop merged; Highway last)."""
-    return np.array([CLASSES8.index(MERGE.get(c, c)) if MERGE.get(c, c) in CLASSES8 else K8 - 1
-                     for c in model_classes])
-
-
-def ph_metric(yt, yp):
-    """[macro-F1 over the 7 target classes, F1 of each target class]; Highway excluded."""
-    per = f1_vector(yt, yp, K8)[1:1 + K7]
-    return np.concatenate([[np.nanmean(per)], per])
-
-
-def ph_summarize(pred_files, n_boot=2000):
-    """Per-seed and across-seed tables for the Philippine predictions (block bootstrap)."""
-    runs = []
-    for f in pred_files:
-        runs.append((int(re.search(r"seed(\d+)_", str(f)).group(1)), np.load(f)))
-    runs.sort(key=lambda r: r[0])
-    y_true, blocks = runs[0][1]["y_true"], runs[0][1]["block"]
-    cols = ["macro_f1"] + [f"f1_{c}" for c in TARGET]
-    macro = lambda yt, yp: ph_metric(yt, yp)[0]
-
-    rows = []
-    for seed, z in runs:
-        yp = z["y_pred"]
-        b = bootstrap_ci_blocks(y_true, yp, blocks, macro, n_boot=n_boot, seed=seed)
-        row = {"seed": seed, "accuracy": float((yp == y_true).mean()), "macro_f1": b["point"],
-               "ci_low": b["ci_low"], "ci_high": b["ci_high"],
-               "highway_predicted": int((yp == K8 - 1).sum())}
-        row.update(dict(zip(cols[1:], ph_metric(y_true, yp)[1:])))
-        rows.append(row)
-    per_seed = pd.DataFrame(rows)
-
-    stacked = np.stack([z["y_pred"] for _, z in runs], axis=1)
-    b = bootstrap_ci_blocks(y_true, stacked, blocks, ph_metric, n_boot=n_boot, seed=0)
-    summary = pd.DataFrame({
-        "metric": cols, "mean": per_seed[cols].mean().values, "sd": per_seed[cols].std(ddof=1).values,
-        "n_seeds": len(per_seed), "block_ci_low": b["ci_low"], "block_ci_high": b["ci_high"],
-        "n_blocks": len(np.unique(blocks)), "n_tiles": len(y_true)})
-    return per_seed, summary
+def class_map(classes):
+    """MAP[i] = index of the class that EuroSAT class i counts as (Highway stays Highway)."""
+    m = np.arange(len(classes))
+    m[classes.index("Pasture")] = classes.index("HerbaceousVegetation")
+    m[classes.index("PermanentCrop")] = classes.index("AnnualCrop")
+    return m
 
 
 # ---------------------------------------------------------------- main
@@ -179,10 +128,10 @@ def main():
     ap.add_argument("--weights", default="imagenet", choices=["imagenet", "none"])
     ap.add_argument("--eval-split", default="val", choices=["val", "test"],
                     help="Keep 'val' until all decisions are made; 'test' is used once.")
-    ap.add_argument("--ph-dir", default=None, help="ph_tiles folder; score the Philippine tiles (once)")
-    ap.add_argument("--ph-split", default="ph_tiles/ph_split.csv", help="block split file; use '' to score all tiles")
+    ap.add_argument("--ph-dir", default=None, help="ph_tiles folder; also predict the Philippine test tiles")
+    ap.add_argument("--ph-split", default="ph_tiles/ph_split.csv")
     ap.add_argument("--ph-col", default="split_r1")
-    ap.add_argument("--ph-part", default="test", help="which side of the split to score")
+    ap.add_argument("--ph-part", default="test", help="which side of the split to predict")
     ap.add_argument("--n-boot", type=int, default=2000)
     args = ap.parse_args()
 
@@ -205,14 +154,13 @@ def main():
 
     ph = None
     if args.ph_dir:
-        x_ph, y_ph, ph_path, ph_block = load_ph(args.ph_dir, args.ph_split or None, args.ph_col, args.ph_part)
-        ph = (make_ds(x_ph, y_ph, args.batch), y_ph, ph_path, ph_block)
-        cmap = class_map(classes)
-        print(f"Philippine tiles: {len(x_ph)} | classes map: "
-              f"{dict(zip(classes, [CLASSES8[i] for i in cmap]))}")
+        x_ph, y_ph, ph_df = load_ph(args.ph_dir, args.ph_split, args.ph_col, args.ph_part, classes)
+        ph = (make_ds(x_ph, np.zeros(len(x_ph), dtype="int32"), args.batch), y_ph, ph_df)
+        MAP = class_map(classes)
 
     bb = args.backbone
-    cbs = lambda: [keras.callbacks.EarlyStopping(monitor="val_loss", patience=args.patience, restore_best_weights=True)]
+    cbs = lambda: [keras.callbacks.EarlyStopping(monitor="val_loss", patience=args.patience,
+                                                 restore_best_weights=True)]
 
     def save_stage(model, stage, seed):
         name = f"e3_{bb}_{stage}_seed{seed}"
@@ -220,13 +168,14 @@ def main():
         np.savez(f"results/preds/{name}_{args.eval_split}.npz", y_true=y_ev, y_pred=probs.argmax(1),
                  probs=probs, classes=np.array(classes), path=ev_path, block=ev_block)
         if ph is not None:
-            ds, y, p, blk = ph
+            ds, y, d = ph
             pr = model.predict(ds, verbose=0)
-            mp = np.zeros((len(pr), K8), dtype="float32")
-            for j, m in enumerate(cmap):
-                mp[:, m] += pr[:, j]
-            np.savez(f"results/preds/{name}_ph.npz", y_true=y, y_pred=cmap[pr.argmax(1)],
-                     probs=mp, classes=np.array(CLASSES8), path=p, block=blk)
+            yp = pr.argmax(1)
+            np.savez(f"results/preds/e3_{bb}_{stage}_ph_seed{seed}.npz",
+                     y_true=y, y_pred=yp, y_pred_mapped=MAP[yp], probs=pr,
+                     classes=np.array(classes), ph_classes=np.array(PH_CLASSES),
+                     tile_file=d["tile_file"].to_numpy(str), path=d["path"].to_numpy(str),
+                     region=d["region"].to_numpy(str), block=d["block"].to_numpy(str))
         print(f"seed {seed} [{stage}]: saved predictions")
 
     for seed in args.seeds:
@@ -250,33 +199,28 @@ def main():
         save_stage(model, "finetune", seed)
         model.save(f"models/e3_{bb}_finetune_seed{seed}.keras")
 
-    # tables from every prediction file present (so seeds can be run in separate calls)
+    # 10-class EuroSAT tables (same as E1), from every prediction file present
     for stage in ("frozen", "finetune"):
         files = sorted(Path("results/preds").glob(f"e3_{bb}_{stage}_seed*_{args.eval_split}.npz"))
         per_seed, summary = summarize_runs(files, n_boot=args.n_boot)
         tag = f"e3_{bb}_{stage}_{args.eval_split}"
         per_seed.to_csv(f"results/tables/{tag}_per_seed.csv", index=False)
         summary.to_csv(f"results/tables/{tag}_summary.csv", index=False)
-        print(f"\n{bb} {stage} on EuroSAT {args.eval_split}:")
+        print(f"\n{bb} {stage} on EuroSAT {args.eval_split} (10 classes):")
         print(summary[["metric", "mean", "sd", "block_ci_low", "block_ci_high"]].round(3).to_string(index=False))
-        if ph is not None:
-            pf = sorted(Path("results/preds").glob(f"e3_{bb}_{stage}_seed*_ph.npz"))
-            ps, sm = ph_summarize(pf, n_boot=args.n_boot)
-            ps.to_csv(f"results/tables/e3_{bb}_{stage}_ph_per_seed.csv", index=False)
-            sm.to_csv(f"results/tables/e3_{bb}_{stage}_ph_summary.csv", index=False)
-            print(f"\n{bb} {stage} on Philippine tiles:")
-            print(sm[["metric", "mean", "sd", "block_ci_low", "block_ci_high"]].round(3).to_string(index=False))
+    if ph is not None:
+        print("\nPhilippine predictions saved. Now run:  python src/e3_eval.py")
 
     Path(f"runs/e3_{bb}_{args.eval_split}_meta.json").write_text(json.dumps({
         "backbone": bb, "weights": args.weights, "seeds": args.seeds,
-        "epochs_frozen": args.epochs_frozen, "epochs_finetune": args.epochs_ft,
-        "lr_frozen": args.lr_frozen, "lr_finetune": args.lr_ft, "unfrozen_layers": args.unfreeze,
-        "batch": args.batch, "input_size": args.img, "classes": classes,
-        "split_csv": str(args.split_csv), "data": str(args.data), "eval_split": args.eval_split,
-        "patience": args.patience, "philippine_tiles": args.ph_dir,
-        "ph_split": [args.ph_split, args.ph_col, args.ph_part] if args.ph_dir else None, "git_commit": git_commit(),
-        "python": platform.python_version(), "tensorflow": tf.__version__,
-        "keras": keras.__version__}, indent=2))
+        "epochs_frozen_cap": args.epochs_frozen, "epochs_finetune_cap": args.epochs_ft,
+        "patience": args.patience, "lr_frozen": args.lr_frozen, "lr_finetune": args.lr_ft,
+        "unfrozen_layers": args.unfreeze, "batch": args.batch, "input_size": args.img,
+        "classes": classes, "split_csv": str(args.split_csv), "data": str(args.data),
+        "eval_split": args.eval_split, "philippine_tiles": args.ph_dir,
+        "ph_split": [args.ph_split, args.ph_col, args.ph_part] if args.ph_dir else None,
+        "git_commit": git_commit(), "python": platform.python_version(),
+        "tensorflow": tf.__version__, "keras": keras.__version__}, indent=2))
 
 
 if __name__ == "__main__":
