@@ -30,7 +30,7 @@ H4. The classes E2 got worst (River, HerbaceousVegetation, SeaLake) gain the mos
 
 ## E7: region-to-region
 
-Conditions per target region T (CEB = Cebu, CLZ = Central Luzon), all "full", all adapt tiles
+Conditions per target region T (CEB = Cebu, CLZ = Luzon), all "full", all adapt tiles
 of the named region, scored on T's test tiles:
 zero-shot | cross-region (adapt on the other region) | same-region (adapt on T) | both regions.
 
