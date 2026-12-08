@@ -81,5 +81,4 @@ python src/e8_gradcam.py
 
 - **EuroSAT Data Card**: `data_card/data_card.md`
 - **Philippine Dataset Card & Protocol**: `docs/ph_labelled/DATA_CARD.md`, `docs/ph_labelled/LABELLING_PROTOCOL.md`, `docs/ph_labelled/DISAGREEMENT_RESOLUTION.md`
-- **AI-Use Disclosure**: `AI_USE.md` and `docs/ph_labelled/AI_USE.md`
 - **Licence**: `LICENSE` (Copernicus Sentinel-2 data subject to ESA Copernicus open terms; ESA WorldCover 2021 CC BY 4.0 used as a sampling hint only and not redistributed).
