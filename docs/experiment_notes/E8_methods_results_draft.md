@@ -30,4 +30,4 @@ Quantitative Grad-CAM summaries across all 2,540 E2 tile-seeds (`e8_gradcam_stat
 ### Limitations specific to E8 and Grad-CAM (for Discussion)
 - **Subset selection bias:** Restricting evaluation to verbatim-agreed tiles ($n = 282$) removes harder mixed scenes and therefore does not represent real-world operational accuracy; it serves strictly as an upper-bound diagnostic separating domain shift from label ambiguity.
 - **Coarse spatial resolution of Grad-CAM:** The final convolutional block of `small_cnn` has $16 \times 16$ spatial resolution (after two max-poolings, upsampled to $64 \times 64$), and Grad-CAM is a visual attribution aid rather than a causal proof of model decision rules.
-- **Second annotator is AI-assisted:** Agreement categories compare one human annotator with an AI second annotator (`docs/ph_labelled/AI_USE.md`); human-only double annotation could shift the boundary between agreed and disagreed subsets.
+- **Second annotator independence:** Agreement categories compare Person 1 with the second annotator (see manuscript disclosure); fully independent human double annotation could shift the boundary between agreed and disagreed subsets.

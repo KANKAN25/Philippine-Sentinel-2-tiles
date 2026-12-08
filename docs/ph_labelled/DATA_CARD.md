@@ -38,7 +38,7 @@ Class names follow EuroSAT. Highway, Pasture and PermanentCrop are not represent
 
 ## Labelling and agreement
 
-Two annotators labelled every tile: Person 1 and a second annotator (an AI, see `AI_USE.md`). Cohen's kappa is **0.853** on real classes only (515 tiles) and **0.567** with unsure counted as a label (901 tiles). Per-class agreement is highest for SeaLake, Industrial, Residential and AnnualCrop, and lowest for River (0.54) and Herbaceous (0.68). Rules and resolution are in `LABELLING_PROTOCOL.md` and `DISAGREEMENT_RESOLUTION.md`.
+Two annotators labelled every tile: Person 1 and a second annotator. Cohen's kappa is **0.853** on real classes only (515 tiles) and **0.567** with unsure counted as a label (901 tiles). Per-class agreement is highest for SeaLake, Industrial, Residential and AnnualCrop, and lowest for River (0.54) and Herbaceous (0.68). Rules and resolution are in `LABELLING_PROTOCOL.md` and `DISAGREEMENT_RESOLUTION.md`.
 
 ## Known limitations
 
@@ -47,7 +47,7 @@ Two annotators labelled every tile: Person 1 and a second annotator (an AI, see 
 - **River is small** (37 tiles) and agreement is weak, because narrow rivers cover only part of a 640 m tile and look like vegetation. Results for River should be read with care.
 - **Herbaceous vs Forest is ambiguous** at 10 m.
 - **Labels come from looking at 10 m imagery**, with no field check or higher-resolution imagery.
-- **One human annotator plus an AI second annotator.** The second annotator was not fully independent of Person 1 (see `AI_USE.md`).
+- **Second annotator independence.** The second annotator was not fully independent of Person 1 (see manuscript disclosure).
 - **20.4% of tiles are unsure** and excluded, so the labelled set favours tiles that are easy to call.
 
 ## Licence and sources

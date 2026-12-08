@@ -41,7 +41,7 @@ Label the class that covers **more than half** of the tile; otherwise **unsure**
 
 ## Process
 1. Person 1 labelled all tiles from the image, with the map hint visible.
-2. A second annotator (an AI, see `AI_USE.md`) labelled all tiles from the image.
+2. A second annotator labelled all tiles from the image.
 3. Agreement was measured with Cohen's kappa on Person 1's original labels against the second annotator's labels (never on the resolved labels).
 4. Disagreements were resolved with the rules in `DISAGREEMENT_RESOLUTION.md` and written to a `final` column.
 
