@@ -1,0 +1,21 @@
+panel,arm_or_class,group,n_tiles,value,sd,ci_low,ci_high
+A_macro_f1,E2: Small CNN (zero-shot),agree,282,0.45659249878553193,0.06955403137057382,0.4110305589899563,0.49773988575976746
+A_macro_f1,E2: Small CNN (zero-shot),disagree_resolved,226,0.3341600047053325,0.046323085310810606,0.28832470181171693,0.37661888629914303
+A_macro_f1,E5: RGB hist-match,agree,282,0.6455075793333329,0.018946995210567422,0.5915613989372337,0.6871385100326711
+A_macro_f1,E5: RGB hist-match,disagree_resolved,226,0.3245488399687391,0.06976359696239157,0.27997254413849315,0.36462019857375394
+A_macro_f1,E3: ResNet50V2 (fine-tuned),agree,282,0.6815883785180645,0.023817439644908282,0.6230552212645228,0.7245850574987434
+A_macro_f1,E3: ResNet50V2 (fine-tuned),disagree_resolved,226,0.3349658560597673,0.027590982447307316,0.2705182156780382,0.3885789284555718
+B_e2_errors,AnnualCrop,agree_errors,41,85.0,,,
+B_e2_errors,AnnualCrop,disagree_errors,9,33.0,,,
+B_e2_errors,Forest,agree_errors,34,19.0,,,
+B_e2_errors,Forest,disagree_errors,22,20.0,,,
+B_e2_errors,HerbaceousVegetation,agree_errors,33,160.0,,,
+B_e2_errors,HerbaceousVegetation,disagree_errors,30,112.0,,,
+B_e2_errors,Industrial,agree_errors,31,13.0,,,
+B_e2_errors,Industrial,disagree_errors,79,55.0,,,
+B_e2_errors,Residential,agree_errors,82,111.0,,,
+B_e2_errors,Residential,disagree_errors,26,81.0,,,
+B_e2_errors,River,agree_errors,13,57.0,,,
+B_e2_errors,River,disagree_errors,13,53.0,,,
+B_e2_errors,SeaLake,agree_errors,48,173.0,,,
+B_e2_errors,SeaLake,disagree_errors,47,225.0,,,
