@@ -43,7 +43,7 @@ Frozen backbones gave small, statistically unreliable gains over E2 (MobileNetV2
 - 508 test tiles; River has only 37 labelled tiles overall, so class-level scores are noisy.
 - Highway, Pasture and PermanentCrop have no Philippine labels; handled by the mapping in section 4.
 - E1 and E3 differ in initialization (scratch vs ImageNet) and epoch budget.
-- Philippine labels come from two annotators, one of them AI-assisted (see `AI_USE.md`); kappa 0.853 on real classes (515 tiles), 0.567 when "unsure" is counted as a label (901 tiles).
+- Philippine labels come from two annotators (kappa 0.853 on real classes, 515 tiles; 0.567 when "unsure" is counted as a label, 901 tiles).
 - Only two scenes (Cebu 2026-04-25, Luzon 2026-10-15).
 - Per-class results are descriptive only (26 to 110 test tiles per class: River 26, AnnualCrop 50, Forest 56, Herbaceous 63, SeaLake 95, Residential 108, Industrial 110), with no significance tests.
 

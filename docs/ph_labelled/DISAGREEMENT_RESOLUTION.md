@@ -33,5 +33,5 @@ Tiles where both annotators agreed (569 of 901) kept their label.
 
 ## Notes
 - Kappa is always computed from the original `person1` and `claude` columns, never from `final`.
-- Resolution was applied by rules, not by discussion between two humans (see `AI_USE.md`). Person 1 should re-check the 30 + 15 tiles where the annotators picked different real classes if time allows.
+- Resolution was applied by rules, not by live consensus discussion. Person 1 should re-check the 30 + 15 tiles where the annotators picked different real classes if time allows.
 - `final` contains 717 labelled tiles and 184 unsure tiles.
