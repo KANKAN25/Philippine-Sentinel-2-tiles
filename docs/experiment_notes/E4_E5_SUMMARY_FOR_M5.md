@@ -92,7 +92,3 @@ python src/make_e45_figures.py
 # 4. Run unit tests
 python -m pytest tests -q
 ```
-
-## 7. AI-use note (for `AI_USE.md`)
-
-AI coding assistants were used to help write and debug the E4/E5 data loading, evaluation and plotting scripts (`src/data_ms.py`, `src/train_e4_e5.py`, `src/compare_runs.py`, `src/e5_ph_match.py`, `src/e45_ph_eval.py`, `src/make_e45_figures.py`), unit tests, and initial drafts of `docs/experiment_notes/E4_E5_methods_results_draft.md` and this summary. Band mappings, pixel statistics, predictions, bootstrap checks and all reported numbers were verified directly against the data and script outputs by M3.

@@ -19,11 +19,10 @@ This repository contains the data cards, spatial-block splits, Philippine Sentin
 ```text
 ├── README.md                    # Overview, data rules, and reproduction commands
 ├── requirements.txt             # Python dependencies (Python 3.12–3.13, TF 2.21, Keras 3.13+)
-├── AI_USE.md                    # Consolidated AI-use disclosure (M1–M5)
 ├── LICENSE
 ├── data_card/                   # EuroSAT Data Card, 0.5° spatial-block splits, tile index, checksums
 ├── docs/
-│   ├── ph_labelled/             # Canonical Philippine Data Card, labelling protocol, disagreement rules, AI use
+│   ├── ph_labelled/             # Canonical Philippine Data Card, labelling protocol, disagreement rules
 │   ├── hypotheses/              # Pre-registered hypotheses & decision rules (E4/E5, E6/E7, E8)
 │   └── experiment_notes/        # Per-experiment summaries and Methods/Results drafts
 ├── notebooks/
