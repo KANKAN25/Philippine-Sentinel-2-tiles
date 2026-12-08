@@ -1,0 +1,11 @@
+panel_order,case_label,tile_file,region,block,true_class,maj_pred_raw,maj_seed_count,maj_mean_prob,n_correct_seeds,resolution,worldcover_group,cam_mean_activation,cam_frac_ge_0.5,cam_spatial_entropy,gradcam_layer
+1,SeaLake -> Herbaceous (CEB),CEB_20260425_51PWM_r06336_c04736.png,CEB,CEB_12_9,SeaLake,HerbaceousVegetation,5,0.9990736842155457,0,agree,OpenWater,0.49157679080963135,0.454833984375,0.9894278852339968,re_lu_29
+2,SeaLake -> Forest (CLZ),CLZ_20261015_51PTS_r10624_c00832.png,CLZ,CLZ_20_1,SeaLake,Forest,5,0.8877159357070923,0,agree,OpenWater,0.5753791332244873,0.693359375,0.9952493833106023,re_lu_29
+3,Herbaceous -> Forest,CLZ_20261015_51PTS_r03456_c00448.png,CLZ,CLZ_6_0,HerbaceousVegetation,Forest,4,0.9948646426200867,0,agree,GrassScrub,0.666340708732605,0.805419921875,0.9945356553095217,re_lu_29
+4,Herbaceous -> AnnualCrop,CEB_20260425_51PWM_r05952_c02752.png,CEB,CEB_11_5,HerbaceousVegetation,AnnualCrop,3,0.7043505311012268,0,agree,GrassScrub,0.3661004900932312,0.257080078125,0.983390262292807,re_lu_29
+5,River failure (CLZ),CLZ_20261015_51PTS_r01536_c06528.png,CLZ,CLZ_3_12,River,AnnualCrop,5,0.9176766276359558,0,agree,NarrowWater,0.43109339475631714,0.369384765625,0.9752116846585764,re_lu_29
+6,River failure (disagree),CLZ_20261015_51PTS_r04032_c00512.png,CLZ,CLZ_7_1,River,HerbaceousVegetation,5,0.9340111017227173,0,accepted_person1,NarrowWater,0.3068857192993164,0.255859375,0.9550698218476781,re_lu_29
+7,AnnualCrop -> Forest,CLZ_20261015_51PTS_r00128_c06336.png,CLZ,CLZ_0_12,AnnualCrop,Forest,4,0.9811083078384399,1,agree,AnnualCrop,0.5886618494987488,0.669921875,0.9920377792883902,re_lu_29
+8,Residential -> Industrial,CEB_20260425_51PWM_r05440_c10112.png,CEB,CEB_10_19,Residential,Industrial,5,0.9992679357528687,0,agree,IndustrialCand,0.22498869895935059,0.1533203125,0.9318407557986916,re_lu_29
+9,Correct anchor: Industrial,CLZ_20261015_51PTS_r03840_c05632.png,CLZ,CLZ_7_11,Industrial,Industrial,5,0.9999931454658508,5,agree,IndustrialCand,0.3089163899421692,0.205810546875,0.9715038533610749,re_lu_29
+10,Correct anchor: SeaLake,CEB_20260425_51PWM_r04736_c06912.png,CEB,CEB_9_13,SeaLake,SeaLake,4,0.9517240524291992,4,agree,OpenWater,0.537858784198761,0.583740234375,0.9848536053414484,re_lu_29
