@@ -23,6 +23,3 @@ Can say:
 Do not say:
 - That agreed-tile macro-F1 (`0.457` / `0.682`) represents unbiased nationwide performance (excluding disagreed tiles selectively retains visually unambiguous scenes).
 - That Grad-CAM proves a causal mechanism on its own (treat it as a visual diagnostic paired with E5's pixel statistics).
-
-## 4. AI-use note (for `AI_USE.md`)
-An AI coding assistant (Antigravity) was used to help write the E8 label audit and Grad-CAM scripts (`src/e8_label_audit.py`, `src/e8_gradcam.py`), unit tests (`tests/test_e8_label_audit.py`), and initial draft text. All reported statistics, model-prediction verification checks, Grad-CAM figures, and CSV invariants were executed and verified directly against the repository data and saved E1 `.keras` models by M5 (Rabe).
