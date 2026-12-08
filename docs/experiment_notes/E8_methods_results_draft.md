@@ -1,6 +1,6 @@
 # E8 and Grad-CAM draft sections for the manuscript
 
-Draft by M5 (Rabe). Numbers come directly from `results/tables/e8_summary.csv`, `e8_by_resolution.csv`, `e8_by_class_agreement.csv`, `e8_hint_and_annotator_audit.csv`, `e8_gradcam_stats.csv`, and `results/figures/e8_gradcam_failures.csv`. Hypotheses and decision rule were fixed before running in `E8_hypotheses.md`.
+Draft by M5 (Rabe). Numbers come directly from `results/tables/e8_summary.csv`, `e8_by_resolution.csv`, `e8_by_class_agreement.csv`, `e8_hint_and_annotator_audit.csv`, `e8_gradcam_stats.csv`, and `results/figures/e8_gradcam_failures.csv`. Hypotheses and decision rule were fixed before running in `docs/hypotheses/E8_hypotheses.md`.
 
 ---
 

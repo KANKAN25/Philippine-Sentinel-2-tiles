@@ -1,6 +1,6 @@
 # E6 and E7 draft sections for the manuscript
 
-Draft by M4. Square brackets mark things M5 or the group should fill in or check (citations, table and figure numbers, final wording). Numbers are from `results/tables/e6_summary.csv`, `e6_full_vs_head.csv`, `e6_k_steps.csv`, `e6_repeated_splits.csv`, `e6_per_class_full.csv`, `e7_summary.csv` and `e7_comparisons.csv`. Hypotheses and settings were fixed before running, in `E6_E7_hypotheses.md`.
+Draft by M4. Square brackets mark things M5 or the group should fill in or check (citations, table and figure numbers, final wording). Numbers are from `results/tables/e6_summary.csv`, `e6_full_vs_head.csv`, `e6_k_steps.csv`, `e6_repeated_splits.csv`, `e6_per_class_full.csv`, `e7_summary.csv` and `e7_comparisons.csv`. Hypotheses and settings were fixed before running, in `docs/hypotheses/E6_E7_hypotheses.md`.
 
 ---
 

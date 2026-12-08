@@ -6,7 +6,7 @@ Experiments **E4** (band ablation: RGB vs RGB+NIR vs RGB+NIR+SWIR) and **E5** (n
 
 Adding NIR and SWIR bands modestly improved EuroSAT validation macro-F1 (from `0.870 ± 0.051` to `0.884 ± 0.017` for RGB+NIR and `0.908 ± 0.011` for RGB+NIR+SWIR; only SWIR over NIR `+0.024` passed our pre-stated decision rule), but gave **no macro-F1 gain on the Philippine test tiles** (`0.438`, `0.438`, `0.413`), where water classes (`SeaLake`, `River`) improved sharply while `Residential` (with NIR) and `Forest` (with SWIR) collapsed. For normalisation (RGB), keeping source scaling did not help on the Philippines (fixed stretch `0.438 ± 0.046`, EuroSAT-stats standardisation `0.416 ± 0.059`), whereas aligning target pixel distributions using 209 unlabelled Philippine `adapt` tiles produced supported gains: `+0.052` for mean/std matching (`0.491 ± 0.042`), `+0.060` for raw per-domain standardisation (`0.498 ± 0.033`), and `+0.095` for histogram matching (`0.533 ± 0.036`). Almost the entire target gain came from `SeaLake` (`+0.53`), linked to a large blue-channel shift between Philippine L2A and EuroSAT imagery; a gap of roughly `0.40` macro-F1 still remained.
 
-## 2. Hypothesis scorecard (`E4_E5_hypotheses.md`)
+## 2. Hypothesis scorecard (`docs/hypotheses/E4_E5_hypotheses.md`)
 
 Decision rule: **supported** iff 95% paired block-bootstrap CI excludes 0 **and** `|diff| > max(sd_A, sd_B)`.
 
@@ -59,8 +59,8 @@ Decision rule: **supported** iff 95% paired block-bootstrap CI excludes 0 **and*
 
 ## 5. Where everything is (repo paths)
 
-- **Manuscript draft:** `docs/E4_E5_methods_results_draft.md`
-- **Hypotheses (locked):** `E4_E5_hypotheses.md`
+- **Manuscript draft:** `docs/experiment_notes/E4_E5_methods_results_draft.md`
+- **Hypotheses (locked):** `docs/hypotheses/E4_E5_hypotheses.md`
 - **Scripts:** `src/data_ms.py`, `src/train_e4_e5.py`, `src/compare_runs.py`, `src/rebuild_e45_tables.py`, `src/e5_ph_match.py`, `src/e45_ph_eval.py`, `src/make_e45_figures.py`
 - **Tests:** `tests/test_data_ms.py`, `tests/test_compare_runs.py`, `tests/test_evaluate.py` (15 tests pass)
 - **Figures (300 dpi + backing CSVs):**
@@ -95,4 +95,4 @@ python -m pytest tests -q
 
 ## 7. AI-use note (for `AI_USE.md`)
 
-AI coding assistants were used to help write and debug the E4/E5 data loading, evaluation and plotting scripts (`src/data_ms.py`, `src/train_e4_e5.py`, `src/compare_runs.py`, `src/e5_ph_match.py`, `src/e45_ph_eval.py`, `src/make_e45_figures.py`), unit tests, and initial drafts of `docs/E4_E5_methods_results_draft.md` and this summary. Band mappings, pixel statistics, predictions, bootstrap checks and all reported numbers were verified directly against the data and script outputs by M3.
+AI coding assistants were used to help write and debug the E4/E5 data loading, evaluation and plotting scripts (`src/data_ms.py`, `src/train_e4_e5.py`, `src/compare_runs.py`, `src/e5_ph_match.py`, `src/e45_ph_eval.py`, `src/make_e45_figures.py`), unit tests, and initial drafts of `docs/experiment_notes/E4_E5_methods_results_draft.md` and this summary. Band mappings, pixel statistics, predictions, bootstrap checks and all reported numbers were verified directly against the data and script outputs by M3.

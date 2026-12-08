@@ -1,6 +1,6 @@
 # E8 notes: label audit and Grad-CAM error analysis on the Philippine test tiles
 
-Scripts: `src/e8_label_audit.py` and `src/e8_gradcam.py` (run from the repo root). Hypotheses and decision rule fixed prior to running in `E8_hypotheses.md`.
+Scripts: `src/e8_label_audit.py` and `src/e8_gradcam.py` (run from the repo root). Hypotheses and decision rule fixed prior to running in `docs/hypotheses/E8_hypotheses.md`.
 
 ```
 python src/e8_label_audit.py
@@ -36,7 +36,7 @@ python src/e8_gradcam.py
 - `Industrial` correct predictions (`8.9%` area, `H=0.890`, `p=0.950`) and `Residential -> Industrial` failures (`6.9%` area, `H=0.872`, `p=0.878`) both focus sharply on large bright roof structures.
 
 ## Files
-- `E8_hypotheses.md`, `src/e8_label_audit.py`, `src/e8_gradcam.py`, `tests/test_e8_label_audit.py`.
+- `docs/hypotheses/E8_hypotheses.md`, `src/e8_label_audit.py`, `src/e8_gradcam.py`, `tests/test_e8_label_audit.py`.
 - `results/tables/e8_summary.csv`, `e8_by_resolution.csv`, `e8_by_class_agreement.csv`, `e8_hint_and_annotator_audit.csv`, `e8_gradcam_stats.csv`, `e8_notes.md`.
 - `results/figures/e8_label_audit.{png,csv}`, `results/figures/e8_gradcam_failures.{png,csv}`.
-- `docs/E8_SUMMARY.md`, `docs/E8_methods_results_draft.md`.
+- `docs/experiment_notes/E8_SUMMARY.md`, `docs/experiment_notes/E8_methods_results_draft.md`.

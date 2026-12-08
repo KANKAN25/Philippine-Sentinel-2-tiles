@@ -1,6 +1,14 @@
 data/
-*.zip
 models/
+*.zip
+*.tif
+*.tiff
+*.jp2
+*.SAFE/
+*.keras
+*.h5
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+.DS_Store
+Thumbs.db

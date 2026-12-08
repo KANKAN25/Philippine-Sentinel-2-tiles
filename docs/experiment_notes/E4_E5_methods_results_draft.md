@@ -30,7 +30,7 @@ In methods 3–5, no Philippine test tiles and no Philippine labels were used to
 
 ### Hypotheses, uncertainty and decision rule
 
-Five hypotheses (H1–H5) and the decision rule were written down before running the multispectral and standardisation arms (`E4_E5_hypotheses.md`). We report the 5-seed mean ± SD and the 95% block-bootstrap confidence interval (2,000 replicates resampling whole spatial blocks and averaging over seeds). Paired comparisons resample the same blocks for both arms. Under our pre-stated rule, a macro-F1 difference is reported as **supported** only if (a) its 95% paired block-bootstrap interval excludes zero **and** (b) its magnitude is larger than the larger of the two arms' seed standard deviations; otherwise we report "no difference shown". Per-class differences are treated as exploratory because of multiple comparisons and small class counts on the Philippine test set (26 to 110 tiles per class).
+Five hypotheses (H1–H5) and the decision rule were written down before running the multispectral and standardisation arms (`docs/hypotheses/E4_E5_hypotheses.md`). We report the 5-seed mean ± SD and the 95% block-bootstrap confidence interval (2,000 replicates resampling whole spatial blocks and averaging over seeds). Paired comparisons resample the same blocks for both arms. Under our pre-stated rule, a macro-F1 difference is reported as **supported** only if (a) its 95% paired block-bootstrap interval excludes zero **and** (b) its magnitude is larger than the larger of the two arms' seed standard deviations; otherwise we report "no difference shown". Per-class differences are treated as exploratory because of multiple comparisons and small class counts on the Philippine test set (26 to 110 tiles per class).
 
 ---
 

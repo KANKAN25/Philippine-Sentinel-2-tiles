@@ -1,6 +1,6 @@
 """Slide 7 figure: per-class F1 of the E1 baseline, mean +/- sd over seeds.
 
-Run from the repo root after rebuild_e1_tables.py:  python make_e1_figure.py
+Run from the repo root after src/rebuild_e1_tables.py:  python src/make_e1_figure.py
 Reads  results/tables/e1_val_per_seed.csv
 Writes results/figures/e1_val_per_class_f1.png (300 dpi) and the CSV behind it.
 """

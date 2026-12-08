@@ -1,6 +1,6 @@
 # E6 and E7 summary for the manuscript (for M5)
 
-Owner: M4 (MELO). Experiments E6 (few-shot) and E7 (region-to-region). Everything below was run; nothing is planned-only. Full Methods and Results text: `docs/E6_E7_methods_results_draft.md`. Hypotheses fixed before running: `E6_E7_hypotheses.md`.
+Owner: M4 (MELO). Experiments E6 (few-shot) and E7 (region-to-region). Everything below was run; nothing is planned-only. Full Methods and Results text: `docs/experiment_notes/E6_E7_methods_results_draft.md`. Hypotheses fixed before running: `docs/hypotheses/E6_E7_hypotheses.md`.
 
 ## 1. One-paragraph answer
 A few labelled Philippine tiles fix most of the zero-shot drop. Fine-tuning the E1 small CNN on just 5 tiles per class (35 tiles) raised PH macro-F1 from 0.432 (E2) to 0.693 (+0.261, 95% CI 0.224 to 0.298); 10 per class gave 0.725, and more tiles gave no reliable further gain (all 209 tiles: 0.740). Fine-tuning all layers beat fine-tuning only the last layer by about 0.08 to 0.13. Across regions, adapting on Luzon tiles helped on Cebu (+0.13) and vice versa (+0.16), but adapting on the target region itself was much better (a further +0.20 on Cebu and +0.12 on Luzon).
@@ -55,4 +55,4 @@ From the repo root, with `models/e1_smallcnn_rgb_seed{1..5}.keras` in place (fro
 `python src/e6_fewshot.py` then `python src/e7_region.py`. Each fine-tune takes about 10 s on CPU; saved predictions in `results/preds/e6_*` and `e7_*` are reused if present.
 
 ## 6. AI-use note (for `AI_USE.md`)
-An AI assistant (Claude, by Anthropic) was used to help write and run the E6/E7 scripts (`src/fewshot.py`, `src/e6_fewshot.py`, `src/e7_region.py`), make the figures and tables, and draft `docs/E6_E7_methods_results_draft.md` and this summary. All reported numbers come directly from the script outputs and were checked against the data by M4.
+An AI assistant (Claude, by Anthropic) was used to help write and run the E6/E7 scripts (`src/fewshot.py`, `src/e6_fewshot.py`, `src/e7_region.py`), make the figures and tables, and draft `docs/experiment_notes/E6_E7_methods_results_draft.md` and this summary. All reported numbers come directly from the script outputs and were checked against the data by M4.

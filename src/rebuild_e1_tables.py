@@ -1,6 +1,6 @@
 """Rebuild the E1 result tables from the saved predictions of every seed.
 
-Run from the repo root:  python rebuild_e1_tables.py
+Run from the repo root:  python src/rebuild_e1_tables.py
 Reads results/preds/e1_smallcnn_rgb_seed<N>_val.npz and writes
 results/tables/e1_val_seed<N>.csv, e1_val_per_seed.csv and e1_val_summary.csv.
 Uses the same code as train_baseline.py (evaluate.summarize_runs), so the numbers match.
@@ -9,7 +9,7 @@ CIs are block-bootstrap over spatial blocks; tile-level CIs are kept for compari
 import sys
 from pathlib import Path
 
-sys.path.insert(0, "src")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evaluate import summarize_runs
 
 SPLIT = "val"

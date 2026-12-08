@@ -1,11 +1,11 @@
 # E8 and Grad-CAM summary for the manuscript (M5)
 
-Owner: M5 (Rabe). Experiment E8 (label audit separating label ambiguity from domain shift) and Grad-CAM error analysis on the locked 508 Philippine test tiles. Everything below was run over all 5 seeds; nothing is planned-only. Full Methods and Results text: `docs/E8_methods_results_draft.md`. Hypotheses fixed before running: `E8_hypotheses.md`.
+Owner: M5 (Rabe). Experiment E8 (label audit separating label ambiguity from domain shift) and Grad-CAM error analysis on the locked 508 Philippine test tiles. Everything below was run over all 5 seeds; nothing is planned-only. Full Methods and Results text: `docs/experiment_notes/E8_methods_results_draft.md`. Hypotheses fixed before running: `docs/hypotheses/E8_hypotheses.md`.
 
 ## 1. One-paragraph answer
 Auditing E2, E5 (histogram matching), and E3 (ResNet50V2 fine-tuned) against the annotation record shows that **both** domain shift and label ambiguity shape Philippine test error, in distinct ways. Every model scored reliably higher on verbatim-agreed test tiles (`n = 282`, 55.5%) than on disagreed/rule-resolved tiles (`n = 226`, 44.5%): E2 `0.457 vs 0.334` (`+0.122`, CI `[+0.060, +0.180]`, $p = 0.007$), E5 `0.646 vs 0.325` (`+0.321`), and E3 `0.682 vs 0.335` (`+0.347`, both $p < 0.001$). Notably, all three models stalled near `0.33` macro-F1 on disagreed tiles (and `0.25–0.26` on one-annotator-unsure tiles), meaning almost all gains from histogram matching and ResNet50V2 accrued on cleanly agreed tiles. Yet even on verbatim-agreed tiles alone, E2 remained `0.469` below EuroSAT validation (`0.457 vs 0.926`), and `73.6%` of E2 errors matched neither the manual label nor the ESA WorldCover sampling hint (`3.8%` matched the non-final annotator), confirming that the zero-shot collapse is primarily domain shift rather than annotation error. Grad-CAM across all 5 E1 seeds confirms this visually: misclassified `SeaLake` tiles elicit diffuse, overconfident (`p = 0.784`) activation across uniform water (consistent with E5's blue-channel shift), whereas `Residential -> Industrial` errors localize tightly (`6.9%` area `>= 0.5`) onto bright roof clusters.
 
-## 2. Hypothesis scorecard (`E8_hypotheses.md`)
+## 2. Hypothesis scorecard (`docs/hypotheses/E8_hypotheses.md`)
 
 | ID | Pre-stated hypothesis | Outcome | Key numbers |
 |---|---|---|---|
